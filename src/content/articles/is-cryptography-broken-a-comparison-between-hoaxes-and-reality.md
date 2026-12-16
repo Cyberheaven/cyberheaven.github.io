@@ -10,166 +10,189 @@ tags: []
 draft: false
 ---
 
+For around two weeks, cryptography stories have moved from bad to bizarre. Claims have been made that "AI broke encryption." "Bitcoin has been ruined" and "RSA is dead". Plus, the NSA has allegedly 'known about this all along'. Some of these are false, and some are true. Unfortunately, it is difficult to distinguish between them just by examining screenshots.
 
+Below is the simplified version.
 
-For about two weeks, headlines about cryptography have swung from alarming to absurd. "AI broke encryption." "Bitcoin is finished." "RSA is dead." "NSA knew all along." Some of it is nonsense. Some of it is real. The annoying part is that the real part and the nonsense part are tangled together, and you can't tell which is which from a screenshot.
+## Summary
 
-So here's the untangled version, written for people who don't do cryptography for a living.
+- **Confirmed** — Anthropic and OpenAI have publicly announced they discovered mathematical flaws in some of the cryptography used on the web. As a response, the US government has taken action. Chrome, Cloudflare and others are also taking action. [[1]](https://anthropic.com/news/joint-statement-cryptography) [[3]](https://nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) [[5]](https://blog.google/security/keeping-https-connections-safe-in-chrome/) [[9]](https://blog.cloudflare.com/pq-your-domain/)
+- **Reported (but not confirmed)** — The flaw relates to elliptical curve cryptography (ECC). Source: New York Times. [[21]](https://nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html)
+- **Unreported** — There has been no public case of successfully obtaining a private key for a genuine standard curve as of December 14.
+- **Unknown** — Which curves have been affected, to what degree and at what cost. Also, the labs are refusing to share the means by which they achieved their result. [[1]](https://anthropic.com/news/joint-statement-cryptography)
+- **False** — Popularised versions include, "ECC has been broken – people’s wallets are being emptied"; "RSA-2048 is broken"; "Here’s how we did it". None of these have supporting information. See section 5 for further details.
 
-## The short version
+Although the fear is ahead of the facts, concern is understandable. Unfortunately, the two aspects are often conflated, and this has inflated the importance of this issue compared to what is supported by facts.
 
-- **Real:** Two AI labs, Anthropic and OpenAI, have said publicly that their researchers found weaknesses in some of the cryptography protecting the internet. The US government acted on it. Chrome, Cloudflare and others are changing things. [[1]](https://anthropic.com/news/joint-statement-cryptography)[[3]](https://nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)[[5]](https://blog.google/security/keeping-https-connections-safe-in-chrome/)[[9]](https://blog.cloudflare.com/pq-your-domain/)
-- **Reported, not confirmed by the labs:** The weakness is in elliptic curve cryptography (ECC). That comes from the New York Times, citing unnamed people. [[21]](https://nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html)
-- **Not shown to anyone:** A broken key. As of December 14, nobody has publicly recovered a private key from a real, standard curve. [[23]](https://cipher.fail/ecc/)
-- **Unknown:** Which curves, how badly, and at what cost. The labs aren't publishing their methods. [[1]](https://anthropic.com/news/joint-statement-cryptography)
-- **The hoax part:** The viral versions. "ECC is cracked, wallets are getting drained," "RSA-2048 is broken," "here's the proof." None of that has evidence behind it. More in Section 5.
+## 1. What is elliptical curve cryptography?
 
-The panic is running ahead of the evidence. The caution is justified. Confusing the two has made the story louder than the facts support.
+Public key cryptography enables two people to establish a shared secret over an open communications channel.
 
-## 1. What is elliptic curve cryptography?
+Using ECC involves performing a mathematical process along an elliptical curve. Here is a basic overview.
 
-Public-key cryptography solves a weird problem. How do two strangers agree on a secret over a connection anyone can listen to?
+Consider a particular point on an elliptical curve. Then, using a secret number (for example, 1,000,000) and adhering to a strict process, ‘jump’ from that point the specified number of times. This results in a new point, which becomes your **public key**; this can then be shared openly.
 
-ECC does it with a math game on a curve. Here's the beginner version.
+Whilst the jumping process can be performed rapidly due to available shortcuts, it is extremely difficult to reverse-engineer how many jumps were made, given only the final point. Your **private key** is this number. This property is known as the elliptical curve discrete logarithm problem – a menacing term for "working backwards to find the number of jumps".
 
-Imagine a fixed starting point on a special curve. You pick a secret number, say 1,000,000, and "hop" from the starting point that many times, following a set rule. You land somewhere. That landing spot is your **public key**. You can show it to the world.
+![Scalar Multiplication (point hopping) on an elliptical curve y² = x³ − x + 1](/media/20261216-232020.webp)
 
-Doing the hops is quick, because there are shortcuts. But if someone only sees where you landed, working out _how many hops_ you took is brutally hard. That secret number is your **private key**. This one-way difficulty is called the elliptic curve discrete logarithm problem, which is a scary name for "count the hops backwards."
+*Scalar Multiplication (point hopping) on an elliptical curve y² = x³ − x + 1*
 
-You use ECC all the time without knowing it. It helps secure HTTPS connections, SSH logins, messaging apps, and the signatures that authorize Bitcoin and Ethereum transactions. [[27]](https://www.galaxy.com/insights/research/ai-elliptic-curve-cryptography-upgrade-bitcoin-ethereum-solana-post-quantum-pqai-2026)[[26]](https://www.sciencenews.org/article/ai-internet-security-encryption-data)
+You unknowingly make use of ECC to provide security for HTTPS, SSH, messaging, and to sign transactions on both Bitcoin and Ethereum. [[27]](https://www.galaxy.com/insights/research/ai-elliptic-curve-cryptography-upgrade-bitcoin-ethereum-solana-post-quantum-pqai-2026) [[26]](https://www.sciencenews.org/article/ai-internet-security-encryption-data)
 
-### The curves you'll keep seeing in the news
+### Common curves in the news
 
-| Name | Where you'll find it |
+| Curve | Application |
 | --- | --- |
-| **P-256** (a.k.a. secp256r1) | Web certificates, lots of enterprise software |
-| **X25519 / Ed25519** (Curve25519 family) | Modern TLS, SSH, messaging apps |
-| **secp256k1** | Bitcoin and many other blockchains. Not the same curve as P-256. [[27]](https://www.galaxy.com/insights/research/ai-elliptic-curve-cryptography-upgrade-bitcoin-ethereum-solana-post-quantum-pqai-2026) |
-| **P-384 / P-521** | Larger NIST curves. The NSA has long approved only these for national security systems |
+| **P-256** (also known as secp256r1) | Web certificates and much enterprise software |
+| **X25519 and/or Ed25519** (part of Curve25519 family) | Modern TLS, SSH and messaging |
+| **secp256k1** | Bitcoin and many other blockchains. Note that this is a different curve to P-256. [[27]](https://www.galaxy.com/insights/research/ai-elliptic-curve-cryptography-upgrade-bitcoin-ethereum-solana-post-quantum-pqai-2026) |
+| **P-384 and P-521** | Larger NIST curves. The NSA has long only permitted use of these for national security applications |
 
-### What "128-bit security" means, and why 256-bit keys
+### And what does 128-bit security mean?
 
-A 256-bit elliptic curve key is meant to give you about **128 bits of security**. The best known general attack takes roughly the _square root_ of the curve's size in steps. Square root of 2²⁵⁶ is 2¹²⁸. That's a number of steps so huge it's not worth thinking about. [[23]](https://cipher.fail/ecc/)
+Generally, a 256-bit elliptical curve provides around **128-bit security**. The best known type of attack on a curve requires around the square root of the curve’s size to be carried out. Since the square root of 2²⁵⁶ is 2¹²⁸, this is an astronomically large figure and so is not worth considering. [[23]](https://cipher.fail/ecc/)
 
-Keep that "square root" detail in your head. It matters in Section 6.
+Remember this – it is important in section 6.
 
-### What "broken" means to a cryptographer
+### What ‘broken’ means to a cryptographer
 
-This is where half the confusion starts. To you, "broken" means someone can read your messages. To a cryptographer, it means **weaker than the promised security level**. Bruce Schneier flagged this exact difference himself. [[13]](https://schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html) A trick that drops a lock from 128 bits of strength to, say, 85 would count as "broken" in the lab. It might still take a nation-state's worth of computers to use. So "broken" in a cryptographer's tweet and "broken" in a viral headline are not the same word.
+This is where some of the misunderstanding begins. Whereas you interpret ‘broken’ as meaning that people can now access your data, to a cryptographer it means the security falls short of what was promised. Bruce Schneier has himself highlighted this distinction. [[13]](https://schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html)
 
-## 2. The timeline
+Even if a clever method was developed which reduced the strength of a lock from 128 bits to, for example, 85, this would be deemed ‘broken’ by the labs. However, such an approach may still require the combined power of an entire nation state’s computers to be effective. Consequently, ‘broken’, as stated by a cryptographer in a tweet, differs from ‘broken’, as generally presented in viral news.
 
-Everything below is dated, and each row is labeled by how solid it is. **Confirmed** means an official source or the people involved said it on the record. **Reported** means credible outlets, anonymous sources. **Claim** or **Speculation** means exactly that.
+## 2. Chronology
 
-![Point-Hopping (Scalar Multiplication) on y² = x³ - x + 1 on elliptic curve](/media/20261216-232020.webp)
+Below is a chronology. Each entry includes a reliability indicator. ‘Confirmed’ relates to information either officially reported or stated on record by those involved. ‘Reported’ refers to information provided by reputable media and/or unnamed sources. ‘Claim’ and ‘Speculation’ are self-explanatory.
 
-| Date (2026) | What happened | Status |
+| Date (2026) | Event | Reliability |
 | --- | --- | --- |
-| **Oct** | Per the New York Times, an unreleased Anthropic model devises an attack on elliptic curve cryptography. [[21]](https://nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html)[[22]](https://www.thestar.com.my/tech/tech-news/2026/12/12/how-an-encryption-breakthrough-by-ai-ignited-a-race-to-protect-the-internet) | Reported |
-| **Nov** | OpenAI researchers largely replicate it, per the same reporting. [[21]](https://nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html) | Reported |
-| **Nov 28** | Rumors spread that a frontier lab cracked 2048-bit RSA. Coinbase says it sees no AI breakthrough posing an immediate practical threat. [[28]](https://nodewitness.com/en/analysis/ai-rsa-rumor-bitcoin-exposed-keys/) | Rumor / Confirmed (Coinbase statement) |
-| **Nov 30** | Anthropic publishes four papers on *lattice* cryptography. A group of 21 cryptographers (CIRG) says the results fall far short of compromising current NIST standards. This is a *different* story from ECC. [[10]](https://cirg.org/statements/1/)[[20]](https://ianmattas.com/posts/ai-ecc-p256-panic) | Confirmed |
-| **Dec 2** (Wed) | NSA, CISA and the White House cyber office say recent AI advances don't pose an "immediate and widespread threat," but NSA urges national security systems to "immediately accelerate" the move to post-quantum cryptography. Its advisory asks operators to flag any elliptic curve other than P-384 or P-521. [[3]](https://nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)[[4]](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) | Confirmed |
-| **Dec 2** | Filippo Valsorda, a well-known cryptography engineer, reads the advisory and concludes 256-bit curves are "likely broken or significantly weaker than we thought." It's his inference, not an announcement. [[12]](https://words.filippo.io/nsa-advisory/) | Inference |
-| **Dec 2** | Eight big tech companies, including Anthropic, OpenAI, Google and Apple, back the push to migrate to post-quantum standards. [[31]](https://cryptobriefing.com/openai-anthropic-rsa-2048-encryption-secure/) | Confirmed |
-| **Dec 3** | Google says Chrome will stop trusting certificate chains with a P-256 CA key from March 15, 2027. Mozilla and NIST also issue statements. [[5]](https://blog.google/security/keeping-https-connections-safe-in-chrome/)[[6]](https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o)[[7]](https://blog.mozilla.org/en/mozilla/post-quantum-transition/)[[8]](https://nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) | Confirmed |
-| **Dec 3** | Schneier says he heard from "a reliable source" that P-256 was broken, and that he doesn't know the details. [[13]](https://schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html) | Claim (unnamed source) |
-| **Dec 3** | Nine Bitcoin developers say they know of no concrete attack and have no private info. They'll draft post-quantum signature proposals by end of January 2027. [[11]](https://groups.google.com/g/bitcoindev/c/5f2hUqD60ic) | Confirmed |
-| **Dec 5** (Sat) | Anthropic and OpenAI publish a joint statement. They say researchers at each lab, testing unreleased models, separately found weaknesses in some internet cryptography. The weaknesses are "in the underlying mathematics and have always existed." Not an immediate threat, and NIST's post-quantum standards aren't affected. They won't publish methods or exact timelines. No algorithm named. [[1]](https://anthropic.com/news/joint-statement-cryptography)[[2]](https://openai.com/index/joint-statement-recent-advances-cryptography/)[[25]](https://www.bleepingcomputer.com/news/security/anthropic-openai-confirm-flaws-in-cryptography-securing-the-internet) | Confirmed |
-| **Dec 7** (Mon) | The New York Times reports the weakness is in elliptic curve cryptography, classical (no quantum computer needed), and may affect only a "weaker version" of it. No curve named. Severity couldn't be determined. [[21]](https://nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html) | Reported |
-| **Dec 8** | Google Quantum AI and KTH researchers publish an estimate for *quantum* attacks on crypto curves. It's about hypothetical machines. Different topic. [[18]](https://arxiv.org/abs/2612.13694) | Confirmed (paper) |
-| **Dec 9** | The Times reports Anthropic researchers put the cost of an attack at hundreds of millions to billions of dollars. Same day, a preprint claims a classical subexponential attack on prime-field curves. It's asymptotic, not checked, and its own abstract says the crossover with the standard attack is far beyond real curve sizes. [[22]](https://www.thestar.com.my/tech/tech-news/2026/12/12/how-an-encryption-breakthrough-by-ai-ignited-a-race-to-protect-the-internet)[[23]](https://cipher.fail/ecc/)[[17]](https://eprint.iacr.org/2026/3187) | Claim |
-| **Dec 11** | Cloudflare starts reissuing more than a hundred million certificates to move off P-256 CA keys. It calls P-384 an interim step, not post-quantum. [[9]](https://blog.cloudflare.com/pq-your-domain/) | Confirmed |
-| **Dec 12** | Tim Ruffing, who works on Bitcoin's signature library, argues Bitcoin should move off secp256k1 quickly. He's reasoning from the public signals and says nobody has named secp256k1. [[16]](https://delvingbitcoin.org/t/why-bitcoin-needs-to-move-off-secp256k1-quickly/3588) | Opinion |
-| **Dec 14** | Daniel Bernstein and Tanja Lange publish a statement on the "cube-root" rumor. They say a 2012 paper already described such a machine and that it's useless for attackers. They don't claim the rumor is only that. [[14]](https://projectbullrun.org/statements/20261214-cuberoot.html)[[15]](https://eprint.iacr.org/2012/318) | Confirmed (statement) |
-| **Dec 14** | Scoreboard site cipher.fail still lists P-256, secp256k1, X25519 and Ed25519 as **not broken**, with only hearsay-level rumors. [[23]](https://cipher.fail/ecc/) | Status check |
+| **October** | According to the New York Times, an as-yet-unreleased Anthropic model produces an attack on elliptical curve cryptography. [[21]](https://nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html) [[22]](https://www.thestar.com.my/tech/tech-news/2026/12/12/how-an-encryption-breakthrough-by-ai-ignited-a-race-to-protect-the-internet) | Reported |
+| **November** | OpenAI researchers largely reproduce the attack. Again according to the New York Times. [[21]](https://nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html) | Reported |
+| **28 Nov** | Rumours begin to circulate that a leading laboratory has broken 2048-bit RSA. However, Coinbase states it does not see an imminent tangible threat from AI. [[28]](https://nodewitness.com/en/analysis/ai-rsa-rumor-bitcoin-exposed-keys/) | Rumour/Confirmed (Coinbase statement) |
+| **30 Nov** | Anthropic issues four papers on lattice cryptography. A group of 21 cryptographers (CIRG) claim that this does not come anywhere near to undermining current NIST standards. This is a different matter to ECC. [[10]](https://cirg.org/statements/1/) [[20]](https://ianmattas.com/posts/ai-ecc-p256-panic) | Confirmed |
+| **2 Dec** (Wednesday) | The NSA, CISA and White House cyber office state that whilst recent AI developments do not currently present an “immediate and widespread threat”, the NSA encourages national security applications to “immediately expedite” their transition to post-quantum cryptography. They go on to advise operators to alert them if elliptical curve cryptography other than P-384 or P-521 is being used. [[3]](https://nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) [[4]](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) | Confirmed |
+| **2 Dec** | Cryptography engineer Filippo Valsorda analyses the NSA statement and concludes that 256-bit curves are "likely broken or significantly weaker than we thought." This is his conclusion, not an official statement. [[12]](https://words.filippo.io/nsa-advisory/) | Inference |
+| **2 Dec** | Eight major technology firms, including Anthropic and OpenAI, Google and Apple, support the effort to transition to post-quantum standards. [[31]](https://cryptobriefing.com/openai-anthropic-rsa-2048-encryption-secure/) | Confirmed |
+| **3 Dec** | Google announces that from 15th March 2027 it will no longer trust certificates signed with a P-256 CA key. Statements are also issued by Mozilla and NIST. [[5]](https://blog.google/security/keeping-https-connections-safe-in-chrome/) [[6]](https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o) [[7]](https://blog.mozilla.org/en/mozilla/post-quantum-transition/) [[8]](https://nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) | Confirmed |
+| **3 Dec** | Schneier states he has received information from “a reliable source” that P-256 has been broken. However, he is unsure of the specifics. [[13]](https://schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html) | Claim (source not named) |
+| **3 Dec** | Nine Bitcoin developers assert that they are unaware of any tangible attack and have no insider information. They will produce post-quantum signature solutions by the end of January 2027. [[11]](https://groups.google.com/g/bitcoindev/c/5f2hUqD60ic) | Confirmed |
+| **5 Dec** (Saturday) | Anthropic and OpenAI issue a joint statement. They explain that, having tested as-yet-unpublished models, staff at both labs independently identified mathematical flaws in some of the web’s cryptography. These flaws “have always been present”. Although not immediately threatening, the NIST post-quantum standards are unaffected. Neither the means nor timescale for resolving the problem will be published. No algorithm is specified. [[1]](https://anthropic.com/news/joint-statement-cryptography) [[2]](https://openai.com/index/joint-statement-recent-advances-cryptography/) [[25]](https://www.bleepingcomputer.com/news/security/anthropic-openai-confirm-flaws-in-cryptography-securing-the-internet) | Confirmed |
+| **7 Dec** (Monday) | The New York Times identifies the flaw as relating to elliptical curve cryptography. This does not involve quantum computers. It may only impact a “weakened form” of elliptical curve cryptography. Again, no curve is specified. The severity of the problem could not be ascertained. [[21]](https://nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html) | Reported |
+| **8 Dec** | Researchers at Google Quantum AI and KTH publish an estimation of the quantum computer attack potential against cryptographic curves. Although this relates to theoretical quantum computers, it is a separate issue. [[18]](https://arxiv.org/abs/2612.13694) | Confirmed (paper) |
+| **9 Dec** | The Times reports that Anthropic researchers estimated the financial cost of an attack to be in the hundreds of millions to billions of dollars. On the same day, a pre-print paper claims to have developed a sub-exponential classical attack against prime field curves. However, this is asymptotic and has not been verified. Moreover, its abstract notes that the point at which this type of attack becomes more efficient than the standard attack is well beyond the sizes of actual curves. [[22]](https://www.thestar.com.my/tech/tech-news/2026/12/12/how-an-encryption-breakthrough-by-ai-ignited-a-race-to-protect-the-internet) [[23]](https://cipher.fail/ecc/) [[17]](https://eprint.iacr.org/2026/3187) | Claim |
+| **11 Dec** | Cloudflare begins re-issuing over 100 million certificates, to move away from certificates signed using a P-256 CA key. It describes P-384 as a transitional solution, not post-quantum. [[9]](https://blog.cloudflare.com/pq-your-domain/) | Confirmed |
+| **12 Dec** | Tim Ruffing, who works on Bitcoin’s signature library, contends that Bitcoin should rapidly transition away from secp256k1. His conclusion is based on publicly available information. Also, no-one has specifically mentioned secp256k1. [[16]](https://delvingbitcoin.org/t/why-bitcoin-needs-to-move-off-secp256k1-quickly/3588) | Opinion |
+| **14 Dec** | Daniel Bernstein and Tanja Lange issue a statement refuting the ‘cube-root’ rumour. They explain that although a paper from 2012 outlined how to construct such a machine, it is of no use to attackers. They do not assert that the rumour is exclusive to this. [[14]](https://projectbullrun.org/statements/20261214-cuberoot.html) [[15]](https://eprint.iacr.org/2012/318) | Confirmed (statement) |
+| **14 Dec** | The scoreboard site cipher.fail continues to list P-256, secp256k1, X25519 and Ed25519 as unbroken, albeit based solely on rumours. [[23]](https://cipher.fail/ecc/) | Verification |
 
-![The White House announcing post quantum cryptography way before the hype train.](/media/20261216-232249.webp "The White House announcing way before the hype train.")
+![The White House had been promoting post quantum cryptography long before the hype.](/media/20261216-232249.webp)
 
-![Joint statement from Anthropic and OpenAI on cryptography.](/media/20261216-232510.webp)
+*The White House had been promoting post quantum cryptography long before the hype.*
 
-![Google's post on Chrome's plan to distrust P-256 CA keys.](/media/20261216-232634.webp "Chrome has been putting efforts and planning migration for over a decade.")
+![Anthropic and OpenAI’s joint statement on cryptography.](/media/20261216-232510.webp)
 
-## 3. What we know, what we're told, and what we're guessing
+*Anthropic and OpenAI’s joint statement on cryptography.*
 
-| Claim | Where it stands |
+![Google’s blog post concerning Chrome no longer trusting P-256 CA keys. Chrome has been investing and planning for this transition for over a decade.](/media/20261216-232634.webp)
+
+*Google’s blog post concerning Chrome no longer trusting P-256 CA keys. Chrome has been investing and planning for this transition for over a decade.*
+
+## 3. Facts, reports and speculation
+
+| Report | Status |
 | --- | --- |
-| AI labs found weaknesses in the math behind some deployed cryptography | **Confirmed.** Joint statement, no details. [[1]](https://anthropic.com/news/joint-statement-cryptography) |
-| It's elliptic curve cryptography | **Reported** by the NYT, not confirmed by the labs. [[21]](https://nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html) |
-| It's classical, no quantum computer needed | **Reported** by the NYT. Cloudflare also describes the reported weaknesses as exploitable without a quantum computer. [[21]](https://nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html)[[9]](https://blog.cloudflare.com/pq-your-domain/) |
-| 256-bit curves are the target | **Strong inference.** Chrome's choice and the NSA's inventory list point there, but nobody official has said it. [[12]](https://words.filippo.io/nsa-advisory/)[[23]](https://cipher.fail/ecc/) |
-| P-256 specifically is broken | **Unconfirmed.** One unnamed source via Schneier. [[13]](https://schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html) |
-| Bitcoin's curve (secp256k1) is affected | **Inference from its size.** No official statement names it. [[16]](https://delvingbitcoin.org/t/why-bitcoin-needs-to-move-off-secp256k1-quickly/3588)[[30]](https://hasitbeenpwned.com/research/2026-12-08/) |
-| Someone has recovered a real private key | **No public evidence.** [[23]](https://cipher.fail/ecc/)[[32]](http://bitcoinindustrybody.org.au/publications/has-ai-broken-bitcoin) |
-| RSA-2048 is broken | **No.** People briefed on the findings reportedly told the Financial Times it doesn't break RSA-2048. [[31]](https://cryptobriefing.com/openai-anthropic-rsa-2048-encryption-secure/)[[28]](https://nodewitness.com/en/analysis/ai-rsa-rumor-bitcoin-exposed-keys/) |
-| The cost of an attack | **Reported:** hundreds of millions to billions of dollars, per the NYT. It doesn't say per what, which matters. [[22]](https://www.thestar.com.my/tech/tech-news/2026/12/12/how-an-encryption-breakthrough-by-ai-ignited-a-race-to-protect-the-internet)[[16]](https://delvingbitcoin.org/t/why-bitcoin-needs-to-move-off-secp256k1-quickly/3588) |
+| Cryptographic mathematical flaws were identified by AI labs | **Confirmed.** No details were given. [[1]](https://anthropic.com/news/joint-statement-cryptography) |
+| The flaw concerns elliptical curve cryptography | **Reported in the New York Times.** Not confirmed by the labs. [[21]](https://nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html) |
+| And does not involve quantum computers | **Again, reported in the New York Times.** Additionally, Cloudflare mentions that the flaw can be exploited without requiring a quantum computer. [[21]](https://nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html) [[9]](https://blog.cloudflare.com/pq-your-domain/) |
+| 256-bit curves are affected | **Strong inference.** Chrome and the NSA’s inventory both point to this, but no official confirmation has been given. [[12]](https://words.filippo.io/nsa-advisory/) [[23]](https://cipher.fail/ecc/) |
+| Specifically, P-256 is broken | **Not confirmed.** Information was reportedly received by Schneier from “one source”. [[13]](https://schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html) |
+| Bitcoin’s curve (secp256k1) is impacted | **Inferred from the curve’s size.** Again, no official confirmation of this was given. [[16]](https://delvingbitcoin.org/t/why-bitcoin-needs-to-move-off-secp256k1-quickly/3588) [[30]](https://hasitbeenpwned.com/research/2026-12-08/) |
+| A genuine private key has been obtained | **No public confirmation of this.** [[23]](https://cipher.fail/ecc/) [[32]](http://bitcoinindustrybody.org.au/publications/has-ai-broken-bitcoin) |
+| RSA-2048 is broken | **No.** Those informed of the research reportedly told the Financial Times that RSA-2048 is not compromised. [[31]](https://cryptobriefing.com/openai-anthropic-rsa-2048-encryption-secure/) [[28]](https://nodewitness.com/en/analysis/ai-rsa-rumor-bitcoin-exposed-keys/) |
+| Cost of an attack | **Estimated to be in the hundreds of millions to billions of dollars.** This is reported in The Times. However, it is not stated for what, which is important. [[22]](https://www.thestar.com.my/tech/tech-news/2026/12/12/how-an-encryption-breakthrough-by-ai-ignited-a-race-to-protect-the-internet) [[16]](https://delvingbitcoin.org/t/why-bitcoin-needs-to-move-off-secp256k1-quickly/3588) |
 
-Notice the pattern. The most dramatic claims live at the bottom of the confidence scale.
+Note how the most sensational reports tend to be at the bottom of the reliability spectrum.
 
-## 4. Why Chrome and Cloudflare are moving if nothing is "broken"
+## 4. Why Chrome and Cloudflare are transitioning, despite nothing being ‘broken’
 
-Fair question. If no key has been cracked, why is a company like Cloudflare reissuing over a hundred million certificates?
+A fair question. Since there is no evidence of a private key having been obtained, why would an organisation such as Cloudflare begin to re-issue certificates?
 
-Because the people closest to the work are acting like time is short. Chrome's rule targets the **CA key** (the key a certificate authority uses to sign other certificates), not your website's own key. One CA key signs a huge number of certificates, so it's the sensible place for a browser to start if you want to be careful. [[6]](https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o)[[23]](https://cipher.fail/ecc/) Mozilla said it understood there had been a classical advance affecting a widely deployed public-key system, and that details hadn't been shared with its engineers. [[23]](https://cipher.fail/ecc/) Cloudflare called the move to P-384 an interim step. [[9]](https://blog.cloudflare.com/pq-your-domain/)
+Those most involved in this area are behaving as if time is pressing. Chrome’s policy relates to the **CA key** (the key a certificate authority utilises to sign other certificates), not to the key for a website itself. As many certificates are signed by one CA key, it makes sense for browsers to initially focus on this when seeking to be prudent. [[6]](https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o) [[23]](https://cipher.fail/ecc/)
 
-Moving early is cheap insurance. Most of this migration was on the calendar anyway: NIST's own plan deprecates elliptic curve signatures and key exchange after 2030 and disallows them after 2035. [[33]](https://csrc.nist.gov/pubs/ir/8547/final)![NIST timeline for phasing out elliptic curve signatures and key exchange](/media/20261216-233134.webp)
+Mozilla stated that it understood there had been a classical development which impacted a widely-used public key system, but that no details of this had been shared with its engineers. [[23]](https://cipher.fail/ecc/) Cloudflare referred to the shift to P-384 as transitional. [[9]](https://blog.cloudflare.com/pq-your-domain/)
 
-## 5. The hoax part: what's false, and why it spreads
+Proactive early transition is relatively inexpensive. Indeed, for the most part, this was already planned. NIST itself has scheduled for elliptical curve signatures and key exchange to become deprecated from 2030, and thereafter prohibited from 2035. [[33]](https://csrc.nist.gov/pubs/ir/8547/final)
 
-The core event is real. Many claims circulating around it are false or unsupported.
+![NIST’s schedule for deprecating elliptical curve signatures and key exchange.](/media/20261216-233134.webp)
 
-These viral claims are false or unsupported.
+## 5. False information – and why it spreads
 
-**"AI cracked Bitcoin, wallets are being drained."** No one has shown a way to steal Bitcoin by breaking its math. A public test site, ecdlp.live, posts fresh keys on several curves every day for anyone to crack, and as of December 7 it showed no cracked key on any curve in real use. [[32]](http://bitcoinindustrybody.org.au/publications/has-ai-broken-bitcoin)[[30]](https://hasitbeenpwned.com/research/2026-12-08/) The longest key recovered in public on Bitcoin's own curve is 134 bits, inside a known range. Bitcoin's keys are 256 bits. [[29]](https://www.notacompany.com/tools/bitcoin-threat-monitor)
+Whilst the central issue is real, much of the associated information is false or unsubstantiated.
 
-**"Proof: 410,566 keys cracked."** A December 11 preprint recovered keys, including 678 Bitcoin ones, from signatures made by _buggy wallet software_ that reused or leaked a secret number. That's a software bug. It cracks no properly made key. If you see this number in a screenshot with "AI" next to it, that's the context being stripped. [[29]](https://www.notacompany.com/tools/bitcoin-threat-monitor)
+**“ECC is cracked, wallets are getting drained.”** There is no evidence to date that Bitcoin can be compromised by exploiting a mathematical flaw. An online testing platform (ecdlp.live) routinely uploads new keys for several curves for the general public to try and break. As of 7th December, no keys had been successfully broken for any currently used curve. [[32]](http://bitcoinindustrybody.org.au/publications/has-ai-broken-bitcoin) [[30]](https://hasitbeenpwned.com/research/2026-12-08/) The greatest number of bits of a successfully broken key on Bitcoin’s curve is 134, and this is within a recognised range. Bitcoin keys are 256 bits. [[29]](https://www.notacompany.com/tools/bitcoin-threat-monitor)
 
-**"RSA-2048 is broken."** This one started on November 28 and traveled fast. No factored 2048-bit key, paper or demonstration exists. Bitcoin doesn't even use RSA. [[28]](https://nodewitness.com/en/analysis/ai-rsa-rumor-bitcoin-exposed-keys/)[[31]](https://cryptobriefing.com/openai-anthropic-rsa-2048-encryption-secure/)
+**“Proof: 410,566 keys cracked.”** On 11th December, a pre-print paper outlined how keys – including 678 Bitcoin keys – were obtained from digital signatures. However, these were produced by faulty wallet software which had either repeated or exposed the secret number. This is a software-related issue and does not compromise correctly generated keys. Should you encounter this figure alongside the word ‘AI’ in a screenshot, context has been lost. [[29]](https://www.notacompany.com/tools/bitcoin-threat-monitor)
 
-**"It's quantum computers."** The quantum threat to ECC is real and long known. But this story is different. The NYT reports the attack is classical. Mixing the two makes every claim sound scarier and less checkable. [[21]](https://nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html)
+**“RSA-2048 is broken.”** This rumour began on 28th November and spread rapidly. There is no evidence of either a 2048-bit key having been factorised, nor of a relevant paper or demonstration. Plus, Bitcoin does not even utilise RSA. [[28]](https://nodewitness.com/en/analysis/ai-rsa-rumor-bitcoin-exposed-keys/) [[31]](https://cryptobriefing.com/openai-anthropic-rsa-2048-encryption-secure/)
 
-**"It's proof NIST's curves were backdoored."** Some posts say this finding proves someone planted a trapdoor years ago. Nothing public supports that. [[20]](https://ianmattas.com/posts/ai-ecc-p256-panic) The labs said the weaknesses have "always existed" in the math, which is a different claim from a planted backdoor.
+**“It's quantum computers.”** Although the quantum computer threat to elliptical curve cryptography is real and has long been recognised, this is not the case here. The New York Times explains that the attack does not involve quantum computers. Combining the two factors causes all related information to appear more alarming and less easily verifiable. [[21]](https://nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html)
 
-**"ECC drops to exactly 85 bits."** The next section examines this claim. It's a popular guess, and one analyst who thinks the risk is serious still calls it speculation. [[16]](https://delvingbitcoin.org/t/why-bitcoin-needs-to-move-off-secp256k1-quickly/3588)
+**“It demonstrates that there was a backdoor inserted into NIST curves in the past.”** There is no public evidence to support this. [[20]](https://ianmattas.com/posts/ai-ecc-p256-panic) Instead, the labs stressed that the mathematical flaw had “always been present”.
 
-**"The NSA/Anthropic/OpenAI said X"** with no link. Check the primary source. The real statements are short and vague on purpose. If a quote is dramatic and specific, be suspicious. [[1]](https://anthropic.com/news/joint-statement-cryptography)[[3]](https://nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)
+**“Elliptical curve cryptography has been reduced to precisely 85 bits.”** This is examined in the next section. Despite being a widely held speculation, even an analyst who feels the risk is serious has labelled this as speculation. [[16]](https://delvingbitcoin.org/t/why-bitcoin-needs-to-move-off-secp256k1-quickly/3588)
 
-## 6. The "cube-root" theory, in plain English
+**“The NSA/Anthropic/OpenAI said X”.** Always check the original source. The genuine statements are intentionally brief and non-specific. Hence, be wary of highly specific and emotive quotes. [[1]](https://anthropic.com/news/joint-statement-cryptography) [[3]](https://nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)
 
-This is the most interesting, and most argued-over, theory right now.
+## 6. Explaining the ‘cube-root’ theory
 
-Remember the square root from Section 1? The standard attack on a 256-bit curve takes about 2¹²⁸ steps. A few cryptographers have noticed that the public signals are _consistent with_ an attack that takes the **cube root** of the curve size instead. That's about 2⁸⁵ steps. [[19]](https://neilmadden.blog/2026/12/04/is-elliptic-curve-crypto-broken/) Alfred Menezes, a respected ECC researcher, floated this as a hypothesis. [[19]](https://neilmadden.blog/2026/12/04/is-elliptic-curve-crypto-broken/) Neil Madden, who wrote about it, notes that the NSA has long steered national security users toward P-384, which would still give about 128 bits against such an attack. [[19]](https://neilmadden.blog/2026/12/04/is-elliptic-curve-crypto-broken/)
+This is currently the most intriguing and hotly debated theory.
 
-If true, a 256-bit curve would drop from "never" to "very hard but not unthinkable." P-384 would sit where P-256 was always supposed to be. That's one reason "just use a bigger curve" is a common short-term suggestion.
+As mentioned in section 1, the conventional method of attacking a 256-bit curve involves around 2¹²⁸ steps. Some cryptographers have noted that the public information is consistent with an alternative attack which takes the cube root of the curve’s size. This equates to around 2⁸⁵ steps. [[19]](https://neilmadden.blog/2026/12/04/is-elliptic-curve-crypto-broken/)
 
-Now the cold water. Bernstein and Lange, two of the most respected names in the field, put out a statement on December 14. A rumor claimed AI had worked out how to build a machine that breaks a targeted P-256 key with about 2⁸⁶ computations. They point out their 2012 paper already described such a machine. It takes about 2¹⁷⁰ operations to build, needs a table of size 2⁸⁶, and they call it useless for attackers. [[14]](https://projectbullrun.org/statements/20261214-cuberoot.html)[[15]](https://eprint.iacr.org/2012/318) They also say counting computations per key is the wrong question, and that they don't endorse overconfident claims about P-256 either way. [[14]](https://projectbullrun.org/statements/20261214-cuberoot.html)
+Alfred Menezes, an esteemed expert in elliptical curve cryptography, mentioned this as a possibility. [[19]](https://neilmadden.blog/2026/12/04/is-elliptical-curve-crypto-broken/) Neil Madden, who wrote about this, also highlights that the NSA has for some time advised national security clients to use P-384. This would still afford around 128-bit security against this type of attack. [[19]](https://neilmadden.blog/2026/12/04/is-elliptical-curve-crypto-broken/)
 
-Two honest readings exist. One says the rumor is a rediscovery of that 2012 idea. The other says something feasible really was found. Bernstein and Lange note that commentators are split, and they don't say who's right. [[14]](https://projectbullrun.org/statements/20261214-cuberoot.html) The public evidence does not settle which reading is right.
+If true, a 256-bit curve would fall from "impossible" to "very hard but not unthinkable". Significantly, P-384 is where P-256 was always meant to be – hence, “simply increase curve size” is often suggested as an interim solution.
 
-![The proposed cube-root attack on P-256 and its estimated computational cost](/media/20261216-234213.webp)
+However, let us temper this. Bernstein and Lange, two of the most respected figures in this field, issued a statement on 14th December. They explain that although there had been rumours that AI had developed a way to perform a targeted attack on P-256, involving around 2⁸⁶ computations, their 2012 paper in fact outlined how to construct such a machine. This can be built, but requires around 2¹⁷⁰ operations. Furthermore, it involves a table of size 2⁸⁶. The authors consider this to be of no help to attackers. [[14]](https://projectbullrun.org/statements/20261214-cuberoot.html) [[15]](https://eprint.iacr.org/2012/318)
 
-![Analysis by Bernstein and Lange of the precomputation required for the cube-root attack](/media/20261216-234236.webp)
+They also emphasise that the correct consideration is not the number of computations per key, and that they do not support over-enthusiastic claims regarding the security of P-256 in either direction. [[14]](https://projectbullrun.org/statements/20261214-cuberoot.html)
 
+There are two honest interpretations of this. Either the rumour reflects a rediscovery of the 2012 paper’s information, or genuinely viable information has been uncovered. Bernstein and Lange point out that there is disagreement on this topic and do not make clear which viewpoint they favour. [[14]](https://projectbullrun.org/statements/20261214-cuberoot.html) Again, public information does not resolve this debate.
 
-## 7. So what should you actually do?
+![The cube-root attack on P-256 and an estimate of the computational workload involved.](/media/20261216-234213.webp)
 
-**If you're a regular person:** Update your browser, phone and apps when they ask. That's genuinely most of it. Be extra suspicious of anyone using this news to sell you a "quantum-proof wallet" or a "crypto rescue" service. Panic is a sales funnel.
+*The cube-root attack on P-256 and an estimate of the computational workload involved.*
 
-**If you build software:** The consensus advice is boring and good. Take inventory of where you use ECC (TLS, SSH, signing, tokens). Follow the NSA's list in [[4]](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF). Plan the move to post-quantum or hybrid schemes on your existing timelines, and treat P-384 as a stopgap, not the destination. [[9]](https://blog.cloudflare.com/pq-your-domain/)[[19]](https://neilmadden.blog/2026/12/04/is-elliptic-curve-crypto-broken/)
+![Bernstein and Lange’s analysis of the pre-computation necessary for the cube-root attack.](/media/20261216-234236.webp)
 
-**If you hold Bitcoin:** No public attack on secp256k1 exists. Developers are working on upgrade proposals, and a core library maintainer thinks Bitcoin should move sooner rather than later, though that's his reasoned opinion, not a demonstrated break. [[16]](https://delvingbitcoin.org/t/why-bitcoin-needs-to-move-off-secp256k1-quickly/3588)[[11]](https://groups.google.com/g/bitcoindev/c/5f2hUqD60ic) One analysis counted 7.17 million BTC sitting at addresses whose public keys are already visible on-chain. Those are the coins most exposed _if_ the curve ever fell. [[28]](https://nodewitness.com/en/analysis/ai-rsa-rumor-bitcoin-exposed-keys/) Avoiding address reuse is a sensible habit regardless.
+*Bernstein and Lange’s analysis of the pre-computation necessary for the cube-root attack.*
 
-## 8. What to watch next
+## 7. What should you really be doing?
 
-- **A checkable key recovery.** Bernstein has described how a researcher could publicly certify a break without revealing the method. That would be real evidence. [[23]](https://cipher.fail/ecc/)
-- **ecdlp.live and similar leaderboards.** A solved challenge on a real curve would change everything overnight. [[32]](http://bitcoinindustrybody.org.au/publications/has-ai-broken-bitcoin)
-- **The preprints.** ePrint 2026/3187 and a second paper rest on an unrefereed OpenAI result. Look for independent checks. [[17]](https://eprint.iacr.org/2026/3187)
-- **Anything from NIST or the labs naming a curve.** So far, nobody official has.
+### Ordinary individual
 
-As Madden argues, a lab able to break a 256-bit curve cheaply could demonstrate that by solving a known public challenge. [[19]](https://neilmadden.blog/2026/12/04/is-elliptic-curve-crypto-broken/) That nobody has is not proof of safety. It is a reason to stay calm while still upgrading.
+Update your browser, phone and apps as requested to do so. For the most part, this is all that is required. Be particularly wary of those capitalising on this information to sell you ‘quantum-proof’ wallets or ‘crypto rescue’ services. Alarm is a sales tool.
 
-***
+### Software developer
+
+Broadly speaking, good advice is available. Firstly, identify where in your software ECC is being used (for example, for TLS, SSH and signing, as well as tokens). Next, adhere to the NSA’s list in [[4]](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF). Finally, incorporate post-quantum or hybrid cryptography into your transition plans, and view P-384 as transitional, not end-point. [[9]](https://blog.cloudflare.com/pq-your-domain/) [[19]](https://neilmadden.blog/2026/12/04/is-elliptical-curve-crypto-broken/)
+
+### Bitcoin owner
+
+To date, there is no evidence of a public attack on secp256k1. Developers are working on post-quantum upgrade options. Moreover, a core library maintainer believes that Bitcoin should transition away from secp256k1 sooner rather than later. However, this is his considered view and not evidence of a break. [[16]](https://delvingbitcoin.org/t/why-bitcoin-needs-to-move-off-secp256k1-quickly/3588) [[11]](https://groups.google.com/g/bitcoindev/c/5f2hUqD60ic)
+
+Analysis has revealed 7.17 million BTC at addresses where the associated public key is already on the blockchain. Should the curve ever be compromised, these are the most at risk. [[28]](https://nodewitness.com/en/analysis/ai-rsa-rumor-bitcoin-exposed-keys/) Avoiding re-use of addresses is also a wise practice.
+
+## 8. What to look out for
+
+- **A verifiable key break.** Bernstein has explained how a researcher could publicly confirm a break, without disclosing the means by which it was achieved. This would constitute genuine evidence. [[23]](https://cipher.fail/ecc/)
+- **ecdlp.live and similar score-keeping sites.** Successfully solving a problem for a genuine curve would instantly alter the landscape.
+- **Pre-prints.** Both ePrint 2026/3187 and another paper rely on an un-reviewed OpenAI outcome. Investigate independent verification. [[17]](https://eprint.iacr.org/2026/3187)
+- **And finally, information from NIST or the labs specifying which curve has been affected.** To date, no official body has done this.
+
+As Madden contends, if a lab could economically break a 256-bit curve, then it could prove this by solving a known public problem. [[19]](https://neilmadden.blog/2026/12/04/is-elliptical-curve-crypto-broken/) The fact that this has not occurred is not conclusive evidence of security. Nonetheless, it is a good reason to remain calm and continue to update.
 
 ## References
 
-All references have been hyperlinked.
+Hyperlinks have been added for all references.
