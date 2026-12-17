@@ -36,7 +36,7 @@ Whilst the jumping process can be performed rapidly due to available shortcuts, 
 
 ![Scalar Multiplication (point hopping) on an elliptical curve y² = x³ − x + 1](/media/20261216-232020.webp)
 
-*Scalar Multiplication (point hopping) on an elliptical curve y² = x³ − x + 1*
+_Scalar Multiplication (point hopping) on an elliptical curve y² = x³ − x + 1_
 
 You unknowingly make use of ECC to provide security for HTTPS, SSH, messaging, and to sign transactions on both Bitcoin and Ethereum. [[27]](https://www.galaxy.com/insights/research/ai-elliptic-curve-cryptography-upgrade-bitcoin-ethereum-solana-post-quantum-pqai-2026) [[26]](https://www.sciencenews.org/article/ai-internet-security-encryption-data)
 
@@ -88,15 +88,15 @@ Below is a chronology. Each entry includes a reliability indicator. ‘Confirmed
 
 ![The White House had been promoting post quantum cryptography long before the hype.](/media/20261216-232249.webp)
 
-*The White House had been promoting post quantum cryptography long before the hype.*
+_The White House had been promoting post quantum cryptography long before the hype._
 
 ![Anthropic and OpenAI’s joint statement on cryptography.](/media/20261216-232510.webp)
 
-*Anthropic and OpenAI’s joint statement on cryptography.*
+_Anthropic and OpenAI’s joint statement on cryptography._
 
 ![Google’s blog post concerning Chrome no longer trusting P-256 CA keys. Chrome has been investing and planning for this transition for over a decade.](/media/20261216-232634.webp)
 
-*Google’s blog post concerning Chrome no longer trusting P-256 CA keys. Chrome has been investing and planning for this transition for over a decade.*
+_Google’s blog post concerning Chrome no longer trusting P-256 CA keys. Chrome has been investing and planning for this transition for over a decade._
 
 ## 3. Facts, reports and speculation
 
@@ -156,17 +156,17 @@ If true, a 256-bit curve would fall from "impossible" to "very hard but not unth
 
 However, let us temper this. Bernstein and Lange, two of the most respected figures in this field, issued a statement on 14th December. They explain that although there had been rumours that AI had developed a way to perform a targeted attack on P-256, involving around 2⁸⁶ computations, their 2012 paper in fact outlined how to construct such a machine. This can be built, but requires around 2¹⁷⁰ operations. Furthermore, it involves a table of size 2⁸⁶. The authors consider this to be of no help to attackers. [[14]](https://projectbullrun.org/statements/20261214-cuberoot.html) [[15]](https://eprint.iacr.org/2012/318)
 
-They also emphasise that the correct consideration is not the number of computations per key, and that they do not support over-enthusiastic claims regarding the security of P-256 in either direction. [[14]](https://projectbullrun.org/statements/20261214-cuberoot.html)
+They also emphasise that the correct consideration is not the number of computations per key. They do not support over-enthusiastic claims regarding the security of P-256 in either direction. [[14]](https://projectbullrun.org/statements/20261214-cuberoot.html)
 
 There are two honest interpretations of this. Either the rumour reflects a rediscovery of the 2012 paper’s information, or genuinely viable information has been uncovered. Bernstein and Lange point out that there is disagreement on this topic and do not make clear which viewpoint they favour. [[14]](https://projectbullrun.org/statements/20261214-cuberoot.html) Again, public information does not resolve this debate.
 
 ![The cube-root attack on P-256 and an estimate of the computational workload involved.](/media/20261216-234213.webp)
 
-*The cube-root attack on P-256 and an estimate of the computational workload involved.*
+_The cube-root attack on P-256 and an estimate of the computational workload involved._
 
 ![Bernstein and Lange’s analysis of the pre-computation necessary for the cube-root attack.](/media/20261216-234236.webp)
 
-*Bernstein and Lange’s analysis of the pre-computation necessary for the cube-root attack.*
+_Bernstein and Lange’s analysis of the pre-computation necessary for the cube-root attack._
 
 ## 7. What should you really be doing?
 
