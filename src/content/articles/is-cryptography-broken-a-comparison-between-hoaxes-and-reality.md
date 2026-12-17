@@ -1,11 +1,11 @@
 ---
 title: Did AI Break Elliptic Curve Cryptography (ECC)?
-category: ''
+category: Cybersecurity News
 date: 2026-12-16
-author: ''
+author: akshay-rajhans
 excerpt: What Anthropic and OpenAI confirmed about AI and encryption, why Chrome is moving away from P-256, and what it means for Bitcoin security.
-cover: ''
-coverAlt: ''
+cover: /media/images (2).webp
+coverAlt: Ancient Cryptography
 tags: []
 draft: false
 ---
