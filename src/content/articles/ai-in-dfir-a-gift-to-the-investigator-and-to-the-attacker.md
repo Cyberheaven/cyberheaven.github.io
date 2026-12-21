@@ -26,7 +26,7 @@ We will also look at what is new in the field, and how you can keep up with it w
 
 ## AI in Digital Forensics
 
-In an investigation, AI shows up in two forms: as an LLM, or as an agent. Neither will find some magic piece of evidence that the usual process would miss. What they can do is take the evidence you found the normal way and work through it **faster**, and *maybe more deeply*, than you can.
+In an investigation, AI shows up in two forms: as an LLM, or as an agent. Neither will find some magic piece of evidence that the usual process would miss. What they can do is take the evidence you found the normal way and work through it **faster**, and _maybe more deeply_, than you can.
 
 ### 1. LLMs
 
@@ -75,7 +75,7 @@ Look at what is missing from that list: acquisition and the final judgement. AI 
 
 Until recently, "AI for forensics" meant pasting a log into a chatbot. Now there are projects built for the job, and three stand out.
 
-- **Protocol SIFT:** an experimental open source initiative from SANS. It runs on top of the SIFT Workstation and lets an AI orchestrate the forensic tools, sequence the analysis and log every action. Rob Lee demoed it at \[un\]prompted 2026, with Claude Code connected to SIFT over MCP (Model Context Protocol), running timelines, memory analysis and malware sweeps in plain English. Read the [SANS overview](https://www.sans.org/blog/protocol-sift-experimental-research-initiative-ai-assisted-dfir) or browse the [GitHub repo](https://github.com/teamdfir/protocol-sift).
+- **Protocol SIFT:** an experimental open source initiative from SANS. It runs on top of the SIFT Workstation and lets an AI orchestrate the forensic tools, sequence the analysis and log every action. Rob Lee demoed it at \\[un]prompted 2026, with Claude Code connected to SIFT over MCP (Model Context Protocol), running timelines, memory analysis and malware sweeps in plain English. Read the [SANS overview](https://www.sans.org/blog/protocol-sift-experimental-research-initiative-ai-assisted-dfir) or browse the [GitHub repo](https://github.com/teamdfir/protocol-sift).
 - **Custom MCP servers:** baseline Protocol SIFT hands the model a shell, which is a bad idea when the evidence is attacker-controlled. Projects like [VERDICT](https://glama.ai/mcp/servers/tejcodes-rex/verdict) fix this with a read-only MCP server that exposes SIFT tools as typed, evidence-safe functions. Full execution logs mean every finding traces back to a real tool run.
 - **GenDFIR:** a research framework that pairs Llama 3.1 8B with a RAG (Retrieval Augmented Generation) agent for timeline analysis. A model that small runs locally, and the authors openly say LLMs are still far from reliable enough for investigations. Fair enough. The paper is [here](https://arxiv.org/abs/2409.02572).
 
@@ -85,7 +85,8 @@ Here is a talk that shows the idea in action:
 
 And the whole setup in one picture. The agent never touches a shell. It gets typed, read-only tools, and whatever it finds comes back to the analyst with logs attached.
 
-![AI-assisted DFIR with a read-only MCP server: the analyst asks the LLM agent in plain English, the agent plans and picks tools through an MCP server exposing typed read-only tools inside a read-only boundary, which drives SIFT tools such as Volatility, Plaso and the EZ tools against a read-only forensic copy of the evidence. There is no raw shell access, and findings plus execution logs come back to the analyst, who validates every conclusion](/media/AI-in-DFIR-read-only-mcp-flow.webp)
+![AI-in-DFIR-read-only-mcp-flow.png](/media/AI-in-DFIR-read-only-mcp-flow.webp)
+
 
 ## The Other Side: Deepfakes
 
@@ -93,7 +94,7 @@ Everything so far has AI helping the investigator. The attacker has the same toy
 
 This is not hypothetical. Voice clones already ring finance teams pretending to be the CEO. In 2024, an employee at Arup in Hong Kong sent around 25 million dollars after a video call where every other face on screen was a deepfake. Fake screenshots, chats and photos are turning up as proof in disputes. So the analyst has a new first question: **is this file even real?**
 
-There is a flip side, and it is just as ugly. Once everyone knows fakes exist, a guilty person can wave away real evidence by calling it AI generated. This is the *liar's dividend*. It means proving a file is genuine now matters as much as proving another one is fake.
+There is a flip side, and it is just as ugly. Once everyone knows fakes exist, a guilty person can wave away real evidence by calling it AI generated. This is the _liar's dividend_. It means proving a file is genuine now matters as much as proving another one is fake.
 
 ### How deepfakes get caught
 
@@ -120,7 +121,7 @@ Start with explainability. If a tool says "this is malicious" and cannot show wh
 
 Then come error rates. In the US, courts judge scientific evidence under the Daubert standard, which looks at testing, peer review and known error rates, and many other jurisdictions ask similar questions. Most AI forensic tools have little published validation, so they would struggle here today. If you do use one, write down the model and version, what you fed it, and what a human verified afterwards.
 
-My rule is simple. AI output is a *lead*, never evidence. The evidence is the artifact.
+My rule is simple. AI output is a _lead_, never evidence. The evidence is the artifact.
 
 ## A Practical Example: Prompting Matters
 
