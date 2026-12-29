@@ -790,15 +790,6 @@
       "level": "Intermediate"
     },
     {
-      "name": "Wiz",
-      "provider": "Wiz",
-      "url": "https://www.wiz.io/",
-      "description": "Cloud security platform for scanning cloud environments, containers and infrastructure for misconfigurations and vulnerabilities.",
-      "category": "Bug bounty hunting",
-      "cost": "Paid",
-      "level": "Intermediate"
-    },
-    {
       "name": "CompTIA Security+",
       "provider": "CompTIA",
       "url": "https://www.comptia.org/certifications/security",
@@ -1139,15 +1130,6 @@
       "category": "Tools",
       "cost": "Free",
       "level": "Beginner"
-    },
-    {
-      "name": "Wiz",
-      "provider": "Wiz",
-      "url": "https://www.wiz.io/",
-      "description": "Cloud security platform for scanning cloud environments, containers and infrastructure for misconfigurations and vulnerabilities.",
-      "category": "Tools",
-      "cost": "Paid",
-      "level": "Intermediate"
     },
     {
       "name": "Dangerzone",
@@ -1730,15 +1712,6 @@
       "provider": "Project Discovery",
       "url": "https://projectdiscovery.io/",
       "description": "The mission of ProjectDiscovery is to democratize cybersecurity build the tools, the infrastructure and the data that empower anyone defending the modern internet.",
-      "category": "Careers",
-      "cost": "Free",
-      "level": "All levels"
-    },
-    {
-      "name": "urlscan.io",
-      "provider": "Urlscan",
-      "url": "https://urlscan.io/",
-      "description": "A service for scanning and analyzing URLs for security threats.",
       "category": "Careers",
       "cost": "Free",
       "level": "All levels"
