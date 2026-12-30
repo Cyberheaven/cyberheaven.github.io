@@ -16,7 +16,9 @@ const { channels, ways } = page;
 <Base title={`${page.title} | ${site.name}`} description={page.seo}>
   <Topbar path="/join" />
   <main>
-    <PageHead title={page.title} lead={page.lead} />
+    <PageHead title={page.title} lead={page.lead}>
+      <a class="btn" href="/contribute"><span class="body-sb">{page.guideButton}</span><Icon name="arrow-right" size={20} /></a>
+    </PageHead>
 
     <section class="shell jn-channels" aria-label="Where to find us">
       <ul class="bigrows">
