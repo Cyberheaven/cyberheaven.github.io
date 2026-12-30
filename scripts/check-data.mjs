@@ -6,7 +6,7 @@
 //   edited in the CMS, and a CMS save can lose it. Add it to config.yml (and src/content.config.ts for articles,
 //   pages and people) together with the content.
 import { readFileSync, readdirSync } from "node:fs";
-import yaml from "js-yaml"; // comes with Astro
+import yaml from "js-yaml";
 
 let problems = 0;
 const report = (message) => {
