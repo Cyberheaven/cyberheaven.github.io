@@ -2,6 +2,7 @@
   "title": "Join the community",
   "lead": "CyberHeaven is free and run by the people who use it. Here’s where to find us, and how to help keep it going.",
   "seo": "Join the CyberHeaven community on Discord and social media, and find out how to write, review or volunteer.",
+  "guideButton": "Learn how to contribute",
   "channels": [
     {
       "name": "Discord",
@@ -39,8 +40,14 @@
     {
       "title": "Write an article",
       "text": "Know something a beginner would find useful? Pitch a topic and we’ll help you shape it. Published free, with your name and your own profile on the team page.",
-      "action": "Pitch an idea",
-      "href": "mailto:cyberheavenhq@proton.me?subject=Article%20idea"
+      "action": "How to pitch and write",
+      "href": "/contribute#write-or-fix-an-article"
+    },
+    {
+      "title": "Share a project",
+      "text": "Built a tool, script, lab or CTF challenge that could help others? Add it to our community projects on GitHub.",
+      "action": "How to share it",
+      "href": "/contribute#share-a-project"
     },
     {
       "title": "Suggest a resource",
@@ -63,8 +70,8 @@
     {
       "title": "Improve the site",
       "text": "Designers and developers welcome. The site is built with Astro and plain Markdown, so small fixes are easy to make.",
-      "action": "Offer to help",
-      "href": "mailto:cyberheavenhq@proton.me?subject=Helping%20with%20the%20website"
+      "action": "Read the guide",
+      "href": "/contribute"
     }
   ]
 }

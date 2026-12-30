@@ -4,7 +4,7 @@
 // Also: every article's cover has alt text, no article still has the CMS's starting outline notes, and no content uses the old @cyberheaven.eu email addresses (the
 // project's address is cyberheavenhq@proton.me).
 import { readFileSync, readdirSync } from "node:fs";
-import yaml from "js-yaml"; // comes with Astro
+import yaml from "js-yaml";
 import { bodyProblems, outlineMark, runsCode } from "../src/lib/content-rules.mjs";
 
 // Safety rule for every text value in frontmatter and JSON: no links that run code

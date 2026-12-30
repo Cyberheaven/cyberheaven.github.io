@@ -1,0 +1,22 @@
+name: Suggest a resource or glossary term
+description: A course, lab, tool, book or term that helped you.
+title: "Resource: "
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Name or term
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: Leave empty for a glossary term.
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it worth it?
+      description: Say whether you've used it yourself, and whether it's free.
+    validations:
+      required: true

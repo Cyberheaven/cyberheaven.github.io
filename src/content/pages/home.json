@@ -110,7 +110,7 @@
     },
     {
       "q": "How can I contribute an article?",
-      "a": "Share your idea in the Discord or email cyberheavenhq@proton.me with a short outline of the topic. Community contributions are what keep CyberHeaven active and fresh."
+      "a": "Share your idea in the Discord or email cyberheavenhq@proton.me with a short outline of the topic. The Contribute page has the full guide. Community contributions are what keep CyberHeaven active and fresh."
     },
     {
       "q": "How do I join the community?",
@@ -127,7 +127,7 @@
     "text": "Ask questions, share what you’re learning and meet other cybersecurity aspirants on Discord.",
     "button": "Join the Discord",
     "contributeLabel": "CONTRIBUTE",
-    "contributeText": "Write an article, suggest a resource or lend a hand as a volunteer. Say hello on Discord or email us.",
-    "contributeButton": "Volunteer or write for us"
+    "contributeText": "Write an article, share a tool or CTF challenge, or suggest a resource. The guide shows you how, step by step.",
+    "contributeButton": "Learn how to contribute"
   }
 }

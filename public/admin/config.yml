@@ -307,6 +307,7 @@ collections:
           - { name: title, label: Heading, widget: string, hint: "The FAQ on this page is edited under Pages → Home." }
           - { name: lead, label: Intro, widget: text }
           - { name: seo, label: Search engine description, widget: text, hint: "Shown in Google results and link previews." }
+          - { name: guideButton, label: Contribute button, widget: string, hint: "Under the intro. Opens the Contribute page." }
           - name: channels
             label: Where to find us
             label_singular: Channel
@@ -331,6 +332,15 @@ collections:
               - { name: text, label: Text, widget: text }
               - { name: action, label: Link text, widget: string }
               - { name: href, label: Link, widget: string, hint: "For email use mailto:address?subject=Your%20subject" }
+
+      - name: contribute
+        label: Contribute
+        file: src/content/pages/contribute.md
+        format: frontmatter
+        fields:
+          - { name: title, label: Title, widget: string }
+          - { name: description, label: Intro, widget: text, hint: "Also used in Google results and link previews." }
+          - { name: body, label: Body, widget: markdown, hint: "Other pages and GitHub link to the AI policy heading: don't rename it." }
 
       - name: legal
         label: Terms, privacy & cookies
