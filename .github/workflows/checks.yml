@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # also main as it is now, for the team roles check
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -37,17 +39,16 @@ jobs:
       - name: YouTube links
         if: ${{ !cancelled() }}
         run: node scripts/check-youtube.mjs
-      # Compares with main as it was when the pull request was opened or last updated
+      # GitHub checks out the pull request merged into main, so HEAD~1 is main as it is now. (Not base.sha: that can
+      # be older, and then role changes made on main since would be blamed on this pull request.)
       - name: Only maintainers change team roles
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           AUTHOR: ${{ github.event.pull_request.user.login || github.actor }}
-          BASE: ${{ github.event.pull_request.base.sha || github.sha }}
-        run: |
-          git fetch --depth=1 origin "$BASE"
-          node scripts/check-roles.mjs
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD~1' || 'HEAD' }}
+        run: node scripts/check-roles.mjs
       - id: build
         name: Site builds
         if: ${{ !cancelled() }}
