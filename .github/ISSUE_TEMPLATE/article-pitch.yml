@@ -1,0 +1,30 @@
+name: Pitch an article
+description: Tell us what you want to write before you write it.
+title: "Article pitch: "
+body:
+  - type: markdown
+    attributes:
+      value: Rough notes are fine. The full guide is at [cyberheaven.eu/contribute](https://cyberheaven.eu/contribute).
+  - type: textarea
+    id: topic
+    attributes:
+      label: What is it about, and who is it for?
+    validations:
+      required: true
+  - type: textarea
+    id: outline
+    attributes:
+      label: What will it cover?
+      description: A few bullet points.
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: What do you bring to it?
+      description: For example, you use the tool at work, solved the lab, or just learned it and remember what was confusing.
+  - type: input
+    id: ai
+    attributes:
+      label: Do you plan to use AI? If so, for what?
+      description: It's allowed, we just ask you to say so.

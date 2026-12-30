@@ -9,7 +9,7 @@ ways:
   - { name: "Practise", sub: "Interactive tools", text: "Triage SOC alerts, hunt through logs, review a Linux server and spot phishing, all in your browser.", href: "/interactive" }
   - { name: "Explore", sub: "Curated resources", text: "Hand-picked courses, labs, tools and communities from across the web.", href: "/resources" }
   - { name: "Meet", sub: "The team", text: "The volunteers who write, review and run CyberHeaven.", href: "/team" }
-  - { name: "Contribute", sub: "Join the community", text: "Write, review, suggest resources or help others on Discord.", href: "/join" }
+  - { name: "Contribute", sub: "Help keep it going", text: "Write, review, share a project or suggest a resource. Here’s how.", href: "/contribute" }
 ---
 
 The cybersecurity skills gap is one of the greatest challenges of our time. We’re here to help close that gap with practical cybersecurity learning that is free for everyone.

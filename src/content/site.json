@@ -37,6 +37,10 @@
       "href": "/team"
     },
     {
+      "label": "Contribute",
+      "href": "/contribute"
+    },
+    {
       "label": "Join",
       "href": "/join"
     }
@@ -61,6 +65,10 @@
     {
       "label": "Join the community",
       "href": "/join"
+    },
+    {
+      "label": "Contribute",
+      "href": "/contribute"
     },
     {
       "label": "Interactive",

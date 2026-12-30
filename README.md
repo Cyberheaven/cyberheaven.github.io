@@ -33,13 +33,15 @@ Everything is free for everyone, and anyone can help keep it going.
 
 ## Ways to help
 
-You don’t need to be an expert, and you don’t need to know how to code.
+You don’t need to be an expert, and you don’t need to know how to code. The full guide, including our AI policy, is at
+**[cyberheaven.eu/contribute](https://cyberheaven.eu/contribute)**.
 
 | You want to… | How |
 | --- | --- |
 | Write an article | Pitch your idea on [Discord](https://discord.gg/QH8mRSCdW9) or by [email](mailto:cyberheavenhq@proton.me?subject=Article%20idea). |
 | Suggest a resource or glossary term | Open an [issue](../../issues) or a [discussion](../../discussions), or tell us on Discord. |
 | Fix a typo or an outdated detail | Edit the file on GitHub and open a pull request, or use the content editor (below). |
+| Share a tool, script, lab or CTF challenge | Open a pull request in [community-projects](https://github.com/Cyberheaven/community-projects). |
 | Help other learners | Join the [Discord](https://discord.gg/QH8mRSCdW9) and answer questions. |
 | Improve the site | Pick an [issue](../../issues), or propose something in [Discussions](../../discussions). |
 
@@ -65,6 +67,7 @@ Here’s where to find each thing on the site:
 | **Pages → About** | The heading, intro, story text and the “ways in” list. |
 | **Pages → Team** | The heading and intro, the past members heading and the “Join us” row. |
 | **Pages → Join** | The heading and intro, the “Where to find us” list and the ways to help. |
+| **Pages → Contribute** | The contribution guide and AI policy. The files in [Cyberheaven/.github](https://github.com/Cyberheaven/.github) link here, so this is the only full copy. |
 | **Pages → Terms, privacy & cookies** | The whole legal page. |
 | **Pages → Page not found** | The 404 page’s text and buttons. |
 | **Team members** | Everyone’s profile: photo, roles, bio and links. Articles pick their author from here. |
@@ -128,7 +131,7 @@ A static [Astro](https://astro.build) site. No server, no database, no build-tim
 ```
 src/
   content/articles/   articles (Markdown)
-  content/pages/      the text of every page: home.json, interactive.json, about.md, legal.md…
+  content/pages/      the text of every page: home.json, interactive.json, about.md, contribute.md, legal.md…
   content/people/     team profiles (one Markdown file per person, bio in the body)
   content/site.json   site name, email, navigation, socials, footer, comments settings
   data/               resources, glossary, categories, quiz and game data (JSON)
