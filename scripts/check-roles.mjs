@@ -7,7 +7,7 @@
 // Run by hand: node scripts/check-roles.mjs
 import { execSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
-import yaml from "js-yaml"; // comes with Astro
+import yaml from "js-yaml";
 
 const { AUTHOR, REPO, GH_TOKEN, BASE = "origin/main" } = process.env;
 const before = (path) => {
