@@ -2,7 +2,7 @@
 name: Akshay Rajhans
 headline: ''
 pronouns: ''
-avatar: /media/people/Gemini_Generated_Image_2acud92acud92acu_optimized_4000.webp
+avatar: /media/people/Gemini_Generated_Image_2acud92acud92acu_optimized_4000-1.webp
 roles:
   - Author
 location: India
@@ -20,3 +20,5 @@ links:
     url: mailto:akshayrajhans053@gmail.com
 alumni: false
 ---
+
+Cybersecurity, backends, startups, everything technical and cool I am interested in!
